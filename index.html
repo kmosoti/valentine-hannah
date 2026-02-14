@@ -1,0 +1,934 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#0e241c" />
+  <title>Hannah Protocol</title>
+  <style>
+    :root{
+      --bg:#0e241c;
+      --panel:rgba(14,36,28,.90);
+      --panel2:rgba(10,28,21,.72);
+      --text:#f5f1e8;
+      --muted:rgba(245,241,232,.72);
+      --accent:#c7a65b;
+      --accent2:#58b88b;
+      --danger:#ff6b6b;
+      --shadow:0 18px 46px rgba(0,0,0,.32);
+      --radius:20px;
+      --max:560px;
+    }
+
+    *{ box-sizing:border-box }
+    html,body{ height:auto; min-height:100% }
+
+    body{
+      margin:0;
+      color:var(--text);
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      background:
+        radial-gradient(1000px 520px at 20% -10%, rgba(199,166,91,.14), transparent 55%),
+        radial-gradient(900px 500px at 110% 10%, rgba(88,184,139,.12), transparent 55%),
+        radial-gradient(700px 420px at 30% 120%, rgba(245,241,232,.08), transparent 62%),
+        linear-gradient(180deg, #0b1e16, var(--bg));
+      overflow-x:hidden;
+      overflow-y:auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* Floral overlay (subtle, dark-green leaves + "flowers"), no external assets */
+    body::before{
+      content:"";
+      position:fixed;
+      inset:-120px;
+      pointer-events:none;
+      opacity:.28;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Cdefs%3E%3CradialGradient id='g' cx='50%25' cy='50%25'%3E%3Cstop offset='0' stop-color='%231a3a2b' stop-opacity='.95'/%3E%3Cstop offset='1' stop-color='%23000000' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='240' height='240' fill='none'/%3E%3Cg opacity='.95'%3E%3Cpath d='M34 72c26-28 64-18 72 10-26 30-62 20-72-10Z' fill='%23133a2a'/%3E%3Cpath d='M160 34c30 8 44 40 22 62-34-2-46-34-22-62Z' fill='%23154130'/%3E%3Cpath d='M170 166c-10-28 14-54 44-52 12 32-12 58-44 52Z' fill='%23123b2a'/%3E%3Cpath d='M58 172c-24-18-18-56 10-66 28 20 22 58-10 66Z' fill='%23154331'/%3E%3Ccircle cx='92' cy='52' r='18' fill='url(%23g)'/%3E%3Ccircle cx='196' cy='196' r='18' fill='url(%23g)'/%3E%3C/g%3E%3Cg opacity='.22'%3E%3Ccircle cx='56' cy='46' r='10' fill='%23364c41'/%3E%3Ccircle cx='194' cy='76' r='10' fill='%23364c41'/%3E%3Ccircle cx='126' cy='202' r='10' fill='%23364c41'/%3E%3C/g%3E%3C/svg%3E");
+      background-size:240px 240px;
+      filter:blur(.2px);
+    }
+
+    .wrap{
+      min-height:100svh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:18px 14px calc(28px + env(safe-area-inset-bottom));
+    }
+
+    /* Mobile: don't vertically center tall screens (prevents "can't scroll" situations) */
+    @media (max-width: 560px){
+      .wrap{ align-items:flex-start; padding-top:12px; }
+    }
+
+    .card{
+      width:100%;
+      max-width:var(--max);
+      background:var(--panel);
+      border:1px solid rgba(199,166,91,.20);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      position:relative;
+      overflow:hidden;
+    }
+
+    /* Keep everything reachable on mobile (buttons won't clip, content can scroll inside card) */
+    @media (max-width: 560px){
+      .card{
+        max-height: calc(100svh - 18px);
+        overflow:auto;
+        -webkit-overflow-scrolling: touch;
+      }
+    }
+
+    .inner{
+      padding:18px 16px calc(16px + env(safe-area-inset-bottom));
+      position:relative;
+      z-index:2;
+    }
+
+    .topbar{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      padding:14px 14px 0;
+      position:sticky;
+      top:0;
+      z-index:5;
+      background:linear-gradient(180deg, rgba(14,36,28,.98), rgba(14,36,28,.65));
+      backdrop-filter: blur(8px);
+    }
+
+    .brand{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size:12px;
+      letter-spacing:.06em;
+      color:var(--muted);
+      text-transform:uppercase;
+    }
+
+    .toggles{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      font-size:12px;
+      color:var(--muted);
+      user-select:none;
+    }
+    .toggle{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid rgba(245,241,232,.14);
+      background:rgba(10,28,21,.35);
+    }
+    .toggle input{ accent-color:var(--accent); }
+
+    h1,h2{
+      margin:6px 0 10px;
+      font-family: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+      letter-spacing:.01em;
+    }
+    h1{ font-size:26px; font-weight:750; }
+    h2{ font-size:22px; font-weight:750; }
+    p{ margin:10px 0; }
+    .muted{ color:var(--muted); }
+    .mono{ font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+    .center{ text-align:center; }
+
+    .btns{ display:flex; flex-direction:column; gap:10px; margin-top:14px; }
+    .btnRow{ display:flex; gap:10px; margin-top:14px; }
+    .btnRow .btn{ flex:1; }
+
+    .btn{
+      width:100%;
+      border:1px solid rgba(199,166,91,.22);
+      background:linear-gradient(180deg, rgba(33,85,64,.95), rgba(22,62,46,.95));
+      color:var(--text);
+      padding:14px 14px;
+      border-radius:16px;
+      font-weight:700;
+      font-size:16px;
+      cursor:pointer;
+      box-shadow:0 10px 22px rgba(0,0,0,.18);
+      transition: transform .10s ease, filter .10s ease;
+      text-align:center;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .btn:active{ transform:scale(.985); filter:brightness(1.05); }
+    .btn.secondary{
+      background:rgba(10,28,21,.35);
+      border:1px solid rgba(245,241,232,.14);
+      box-shadow:none;
+      color:rgba(245,241,232,.92);
+    }
+    .btn.danger{
+      border-color:rgba(255,107,107,.35);
+      background:linear-gradient(180deg, rgba(77,22,22,.55), rgba(44,12,12,.55));
+    }
+
+    .notice{
+      margin-top:12px;
+      padding:12px 12px;
+      border-radius:16px;
+      border:1px solid rgba(245,241,232,.14);
+      background:var(--panel2);
+    }
+    .notice .label{
+      font-size:12px;
+      letter-spacing:.08em;
+      text-transform:uppercase;
+      color:rgba(245,241,232,.65);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+    .notice .text{ margin-top:8px; font-size:15px; color:rgba(245,241,232,.92); }
+
+    /* IMPORTANT: screens must NOT be absolutely positioned (mobile scroll/touch bug fix) */
+    .stage{ position:relative; }
+    .screen{
+      display:none;
+      opacity:0;
+      transform:translateY(10px);
+    }
+    .screen.active{
+      display:block;
+      opacity:1;
+      transform:translateY(0);
+      transition:opacity .35s ease, transform .35s ease;
+    }
+    .screen.exiting{
+      opacity:0;
+      transform:translateY(10px);
+      transition:opacity .22s ease, transform .22s ease;
+    }
+
+    /* Cards grid */
+    .cards{
+      display:grid;
+      grid-template-columns:1fr;
+      gap:12px;
+      margin-top:10px;
+    }
+    @media (min-width:560px){
+      .cards{ grid-template-columns:1fr 1fr 1fr; }
+    }
+    .pick{
+      border-radius:18px;
+      overflow:hidden;
+      border:1px solid rgba(245,241,232,.14);
+      background:rgba(10,28,21,.25);
+      cursor:pointer;
+      transition: transform .14s ease, box-shadow .14s ease, border-color .14s ease, filter .14s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .pick:active{ transform:scale(.99); }
+    .pick img{
+      width:100%;
+      height:190px;
+      object-fit:cover;
+      display:block;
+      background:rgba(0,0,0,.12);
+    }
+    @media (max-width: 560px){
+      .pick img{ height:140px; }
+    }
+    .pick .cap{ padding:12px 12px 14px; }
+    .capTitle{ font-weight:800; }
+    .capSub{ margin-top:6px; font-size:13px; color:var(--muted); }
+    .pick.selected{
+      border-color: rgba(199,166,91,.42);
+      box-shadow:0 14px 36px rgba(0,0,0,.24);
+      transform: translateY(-2px);
+      filter:brightness(1.06);
+    }
+    .pick.dim{ opacity:.68; filter:saturate(.9); }
+
+    /* Warm message stagger */
+    .stagger p{
+      opacity:0;
+      transform:translateY(8px);
+      animation:staggerIn .45s ease forwards;
+    }
+    .stagger p:nth-child(1){ animation-delay:.05s; }
+    .stagger p:nth-child(2){ animation-delay:.20s; }
+    .stagger p:nth-child(3){ animation-delay:.35s; }
+    .stagger p:nth-child(4){ animation-delay:.50s; }
+    @keyframes staggerIn{
+      to{ opacity:1; transform:translateY(0); }
+    }
+
+    /* Fly-up toast */
+    .fly{
+      position:absolute;
+      left:50%;
+      top:50%;
+      transform:translate(-50%,-50%);
+      padding:14px 16px;
+      border-radius:999px;
+      border:1px solid rgba(245,241,232,.18);
+      background:rgba(10,28,21,.72);
+      box-shadow:0 18px 46px rgba(0,0,0,.30);
+      font-weight:800;
+      letter-spacing:.01em;
+      opacity:0;
+      pointer-events:none;
+      z-index:5;
+    }
+    .fly.show{ animation:flyUp 1.4s ease forwards; }
+    @keyframes flyUp{
+      0%{ opacity:0; transform:translate(-50%,-40%) scale(.96); }
+      15%{ opacity:1; }
+      55%{ opacity:1; transform:translate(-50%,-66%) scale(1.00); }
+      100%{ opacity:0; transform:translate(-50%,-96%) scale(1.02); }
+    }
+
+    /* Confetti canvas */
+    canvas#confetti{
+      position:absolute;
+      inset:0;
+      width:100%;
+      height:100%;
+      pointer-events:none;
+      z-index:1;
+      opacity:0;
+      transition:opacity .3s ease;
+    }
+    canvas#confetti.on{ opacity:1; }
+
+    .imgHero{
+      border-radius:18px;
+      overflow:hidden;
+      border:1px solid rgba(245,241,232,.14);
+      background:rgba(0,0,0,.12);
+      margin-top:12px;
+    }
+    .imgHero img{ width:100%; height:min(52svh,320px); object-fit:cover; display:block; }
+    .imgHero.contain img{ object-fit:contain; background:rgba(0,0,0,.10); }
+
+    .input{
+      width:100%;
+      padding:12px 12px;
+      border-radius:14px;
+      border:1px solid rgba(245,241,232,.16);
+      background:rgba(0,0,0,.12);
+      color:var(--text);
+      font-size:16px;
+      outline:none;
+    }
+
+    .helper{
+      margin-top:10px;
+      padding:10px 12px;
+      border-radius:14px;
+      border:1px solid rgba(245,241,232,.14);
+      background:rgba(10,28,21,.35);
+      color:rgba(245,241,232,.86);
+      font-size:14px;
+    }
+    .helper.err{ border-color:rgba(255,107,107,.35); }
+    .helper.ok{ border-color:rgba(88,184,139,.35); }
+
+    /* Shake (used in JS) */
+    @keyframes shake {
+      0%,100% { transform:translateX(0); }
+      25% { transform:translateX(-6px); }
+      50% { transform:translateX(6px); }
+      75% { transform:translateX(-4px); }
+    }
+    .card.shake{
+      animation:shake .28s ease;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <div class="card" id="card">
+      <canvas id="confetti"></canvas>
+      <div class="fly" id="fly">Stay thirsty, my friends.</div>
+
+      <div class="topbar">
+        <div class="brand">HANNAH PROTOCOL</div>
+        <div class="toggles">
+          <label class="toggle" title="Optional vibration on supported devices">
+            <input id="hapticsToggle" type="checkbox" />
+            <span>Haptics</span>
+          </label>
+          <label class="toggle" title="Optional click/success sounds">
+            <input id="soundToggle" type="checkbox" />
+            <span>Sound</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="inner">
+        <div class="stage" id="stage">
+          <!-- Screens injected by JS -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  const ASSETS = {
+    kennedy: 'assets/kennedy.jpg',
+    mater: 'assets/mater.jpg',
+    ernie: 'assets/ernie.jpg',
+    couple: 'assets/couple.jpg',
+    dos: 'assets/dos_equis.jpg',
+    // Dutch Bros vibe image (NOT a gift card)
+    dutch: 'assets/dutch_bros.png',
+  };
+
+  const stage = document.getElementById('stage');
+  const card = document.getElementById('card');
+  const fly = document.getElementById('fly');
+  const confettiCanvas = document.getElementById('confetti');
+  const hapticsToggle = document.getElementById('hapticsToggle');
+  const soundToggle = document.getElementById('soundToggle');
+
+  const state = {
+    step: 'INTRO',
+    history: [],
+    choice: null, // 'kennedy' | 'mater' | 'ernie'
+    guessErr: null,
+    haptics: false,
+    sound: false,
+  };
+
+  // ------------------------------
+  // Micro UX: haptics + sounds
+  // ------------------------------
+  let audioCtx = null;
+  function vibrate(ms){
+    if (!state.haptics) return;
+    try { navigator.vibrate?.(ms); } catch(_) {}
+  }
+  function beep(kind='tap'){
+    if (!state.sound) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const ctx = audioCtx;
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = 'sine';
+      const now = ctx.currentTime;
+      const freq = kind === 'ok' ? 660 : kind === 'err' ? 220 : 440;
+      o.frequency.setValueAtTime(freq, now);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.exponentialRampToValueAtTime(0.05, now + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.12);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(now);
+      o.stop(now + 0.13);
+    } catch(_) {}
+  }
+  function feedback(kind){
+    if (kind === 'tap'){ vibrate(12); beep('tap'); }
+    if (kind === 'ok'){ vibrate(25); beep('ok'); }
+    if (kind === 'err'){ vibrate([20, 40, 20]); beep('err'); }
+  }
+
+  hapticsToggle.addEventListener('change', () => { state.haptics = !!hapticsToggle.checked; feedback('tap'); });
+  soundToggle.addEventListener('change', () => { state.sound = !!soundToggle.checked; feedback('tap'); });
+
+  // ------------------------------
+  // Navigation
+  // ------------------------------
+  function go(next, pushHistory=true){
+    if (pushHistory) state.history.push(state.step);
+    transitionTo(next);
+  }
+  function back(){
+    const prev = state.history.pop();
+    if (!prev) return;
+    transitionTo(prev, true);
+  }
+
+  // ------------------------------
+  // Rendering primitives
+  // ------------------------------
+  function escapeHTML(s){
+    return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+  function screen(id, inner){
+    return `<section class="screen" data-screen="${id}">${inner}</section>`;
+  }
+  function btn(label, action, variant=''){
+    const cls = variant === 'secondary' ? 'btn secondary' : variant === 'danger' ? 'btn danger' : 'btn';
+    return `<button class="${cls}" data-action="${action}">${label}</button>`;
+  }
+  function notice(label, text){
+    return `
+      <div class="notice">
+        <div class="label">${escapeHTML(label)}</div>
+        <div class="text">${escapeHTML(text)}</div>
+      </div>
+    `;
+  }
+
+  function attachActions(root){
+    root.querySelectorAll('[data-action]').forEach(el => {
+      el.addEventListener('click', () => {
+        feedback('tap');
+        handle(el.getAttribute('data-action'));
+      });
+    });
+    root.querySelectorAll('[data-pick]').forEach(el => {
+      el.addEventListener('click', () => {
+        feedback('tap');
+        handle(`pick:${el.getAttribute('data-pick')}`);
+      });
+    });
+  }
+
+  // IMPORTANT: screens flow normally; only active is displayed
+  function transitionTo(next, isBack=false){
+    state.step = next;
+
+    // Ensure screens exist
+    if (!stage.querySelector(`.screen[data-screen="${next}"]`)){
+      stage.innerHTML = buildScreens();
+    }
+
+    const current = stage.querySelector('.screen.active');
+    const incoming = stage.querySelector(`.screen[data-screen="${next}"]`);
+
+    // outgoing animation (optional)
+    if (current && current !== incoming){
+      current.classList.add('exiting');
+      setTimeout(() => {
+        current.classList.remove('active','exiting');
+      }, 220);
+    }
+
+    // activate incoming
+    stage.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    incoming.classList.add('active');
+    attachActions(incoming);
+
+    // per-screen hooks
+    if (next === 'PICK') hydratePickSelection();
+    if (next === 'QUIP') setTimeout(hydrateQuip, 30);
+    if (next === 'DOS') hydrateDos();
+
+    // on mobile, scroll card to top between screens (prevents half-visible headers)
+    if (window.innerWidth <= 560){
+      try { card.scrollTop = 0; } catch(_) {}
+    }
+  }
+
+  // ------------------------------
+  // Screens
+  // ------------------------------
+  function buildScreens(){
+    return [
+      screen('INTRO', `
+        <div class="center">
+          <h1>Hi Hannah.</h1>
+          <div class="stagger">
+            <p class="muted">I made something small and dumb and sweet.</p>
+            <p class="muted">Please proceed with confidence.</p>
+          </div>
+          ${notice('NOTICE:', 'You have been selected for affection. Compliance is encouraged.')}
+          <div class="btns">
+            ${btn('Start', 'toPICK')}
+          </div>
+        </div>
+      `),
+
+      screen('PICK', `
+        <h2>Pick your card</h2>
+        <p class="muted">Choose wisely. (There is no wrong choice. Except there is.)</p>
+        <div class="cards" id="cards">
+          <div class="pick" data-pick="kennedy" id="pick-kennedy">
+            <img src="${escapeHTML(ASSETS.kennedy)}" alt="Kennedy" />
+            <div class="cap">
+              <div class="capTitle">Kennedy</div>
+              <div class="capSub">Who’s this guy? He’s quite handsome, don’t you think?</div>
+            </div>
+          </div>
+          <div class="pick" data-pick="mater" id="pick-mater">
+            <img src="${escapeHTML(ASSETS.mater)}" alt="Mater" />
+            <div class="cap">
+              <div class="capTitle">Mater</div>
+              <div class="capSub">Brown/black tabby. Certified gremlin.</div>
+            </div>
+          </div>
+          <div class="pick" data-pick="ernie" id="pick-ernie">
+            <img src="${escapeHTML(ASSETS.ernie)}" alt="Ernie" />
+            <div class="cap">
+              <div class="capTitle">Ernie</div>
+              <div class="capSub">Orange. Lowkey handsome mogster.</div>
+            </div>
+          </div>
+        </div>
+        <div class="btnRow">
+          ${btn('Back', 'back', 'secondary')}
+          ${btn('Lock it in', 'toQUIP')}
+        </div>
+        <div class="helper" id="pickHelp" style="display:none"></div>
+      `),
+
+      screen('QUIP', `
+        <div class="center">
+          <h2 id="quipTitle">Processing…</h2>
+          <p class="muted" id="quipText">Stand by.</p>
+          ${notice('NOTICE:', 'Selection received. Judgment pending.')}
+          <div class="btns">
+            ${btn('Continue', 'toWARM')}
+            ${btn('Back', 'back', 'secondary')}
+          </div>
+        </div>
+      `),
+
+      screen('WARM', `
+        <h2>Okay. Real quick.</h2>
+        <div class="stagger" id="warmLines">
+          <p style="font-size:18px">I’m really happy you’re in my life.</p>
+          <p style="font-size:18px">You make my brain quieter in the best way.</p>
+          <p style="font-size:18px">I like you a lot. Like, annoyingly a lot.</p>
+        </div>
+        ${notice('NOTICE:', 'You are now required to accept a small surprise.')}
+        <div class="btnRow">
+          ${btn('Back', 'back', 'secondary')}
+          ${btn('Next', 'toDOS')}
+        </div>
+      `),
+
+      screen('DOS', `
+        <h2>Finish the line</h2>
+        <p class="muted">I don’t always drink beer, but when I do, I prefer…</p>
+        <div class="imgHero">
+          <img src="${escapeHTML(ASSETS.dos)}" alt="Hint" />
+        </div>
+        <div style="margin-top:12px">
+          <input class="input" id="dosInput" autocomplete="off" placeholder="type your answer" />
+          <div class="helper" id="dosHelp" style="display:none"></div>
+        </div>
+        <div class="btnRow">
+          ${btn('Back', 'back', 'secondary')}
+          ${btn('Submit', 'dosSubmit')}
+        </div>
+      `),
+
+      screen('REVEAL', `
+        <div class="center">
+          <h1>Dutch Bros unlocked ☕</h1>
+          <p class="muted">Okay cool. Now do the one thing I can’t automate.</p>
+          <div class="imgHero">
+            <img src="${escapeHTML(ASSETS.dutch)}" alt="Dutch Bros" />
+          </div>
+          ${notice('OFFICIAL NOTICE:', 'To claim your reward, text me your Dutch Bros account email.')}
+          <div class="btns">
+            ${btn('Text Kennedy', 'textDbEmail')}
+            ${btn('Copy message', 'copyDbEmail', 'secondary')}
+            ${btn('Back', 'back', 'secondary')}
+            ${btn('Final screen', 'toFINAL')}
+          </div>
+          <p class="muted" style="margin-top:10px; font-size:13px">(You can edit the message before sending. I’m not asking for your password. Just the email.)</p>
+        </div>
+      `),
+
+      screen('FINAL', `
+        <div class="center">
+          <h2>Happy Valentine’s Day.</h2>
+          <div class="imgHero contain" style="margin-top:10px">
+            <img src="${escapeHTML(ASSETS.couple)}" alt="Us" />
+          </div>
+          <div class="stagger" style="margin-top:10px">
+            <p style="font-size:18px">Come here.</p>
+            <p class="muted">(This message contains a legally binding hug request.)</p>
+          </div>
+          <div class="btns">
+            ${btn('Back', 'back', 'secondary')}
+            ${btn('Done', 'done')}
+          </div>
+        </div>
+      `),
+    ].join('');
+  }
+
+  // ------------------------------
+  // Per-screen hydration
+  // ------------------------------
+  function hydratePickSelection(){
+    const help = document.getElementById('pickHelp');
+    ['kennedy','mater','ernie'].forEach(k => {
+      const el = document.getElementById(`pick-${k}`);
+      if (!el) return;
+      el.classList.remove('selected','dim');
+      if (state.choice === k) el.classList.add('selected');
+      else if (state.choice) el.classList.add('dim');
+    });
+    if (help){
+      help.style.display = 'block';
+      if (state.choice){
+        help.textContent = 'Selection loaded. You may proceed.';
+        help.className = 'helper ok';
+      } else {
+        help.textContent = 'Tap a card first.';
+        help.className = 'helper';
+      }
+    }
+  }
+
+  function hydrateQuip(){
+    const t = document.getElementById('quipTitle');
+    const p = document.getElementById('quipText');
+    if (!t || !p) return;
+    const map = {
+      kennedy: { title: "Who’s this guy?", text: "He’s quite handsome, don’t you think?" },
+      mater:   { title: 'Gremlin mode.', text: 'Tiny cryptid energy. Slightly feral. Very correct.' },
+      ernie:   { title: 'Handsome mogster.', text: 'Lowkey handsome. Highkey menace. Orange behavior detected.' },
+    };
+    const chosen = map[state.choice] || { title:'Processing…', text:'Stand by.' };
+    t.textContent = chosen.title;
+    p.textContent = chosen.text;
+  }
+
+  function normalize(s){
+    return String(s || '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g,'')
+      .trim();
+  }
+
+  function levenshtein(a,b){
+    a = String(a); b = String(b);
+    const n = a.length, m = b.length;
+    if (!n) return m;
+    if (!m) return n;
+    const dp = new Array(m+1);
+    for (let j=0;j<=m;j++) dp[j]=j;
+    for (let i=1;i<=n;i++){
+      let prev = dp[0];
+      dp[0]=i;
+      for (let j=1;j<=m;j++){
+        const tmp = dp[j];
+        const cost = a[i-1] === b[j-1] ? 0 : 1;
+        dp[j] = Math.min(dp[j] + 1, dp[j-1] + 1, prev + cost);
+        prev = tmp;
+      }
+    }
+    return dp[m];
+  }
+
+  function isCloseEnough(raw){
+    const n = normalize(raw);
+    if (!n) return false;
+    const targets = ['dosequis','dosexquis','dossxquis','d0sequis'];
+    if (targets.includes(n)) return true;
+    if (n.includes('dosequis')) return true;
+    if (n.includes('dos') && n.includes('equis')) return true;
+    return levenshtein(n, 'dosequis') <= 2;
+  }
+
+  function hydrateDos(){
+    const input = document.getElementById('dosInput');
+    const help = document.getElementById('dosHelp');
+    if (!input || !help) return;
+    input.value = '';
+    help.style.display = 'none';
+    state.guessErr = null;
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') handle('dosSubmit');
+    });
+  }
+
+  function showFly(){
+    fly.classList.remove('show');
+    void fly.offsetWidth;
+    fly.classList.add('show');
+  }
+
+  // ------------------------------
+  // Confetti (simple, fast)
+  // ------------------------------
+  function confettiBurst(durationMs=3200){
+    const c = confettiCanvas;
+    const ctx = c.getContext('2d');
+    const dpr = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
+    function resize(){
+      const rect = c.getBoundingClientRect();
+      c.width = Math.floor(rect.width * dpr);
+      c.height = Math.floor(rect.height * dpr);
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+    }
+    resize();
+
+    const rect = c.getBoundingClientRect();
+    const W = rect.width;
+    const H = rect.height;
+    const colors = ['#f5f1e8','#c7a65b','#58b88b','#ff6b6b'];
+    const pieces = Array.from({length: 120}, () => ({
+      x: Math.random()*W,
+      y: -20 - Math.random()*H*0.2,
+      w: 6 + Math.random()*8,
+      h: 6 + Math.random()*10,
+      vx: -1.2 + Math.random()*2.4,
+      vy: 2.2 + Math.random()*3.2,
+      rot: Math.random()*Math.PI,
+      vr: -0.18 + Math.random()*0.36,
+      color: colors[(Math.random()*colors.length)|0],
+    }));
+
+    c.classList.add('on');
+    const start = performance.now();
+    let raf = null;
+
+    function frame(t){
+      const elapsed = t - start;
+      ctx.clearRect(0,0,W,H);
+      for (const p of pieces){
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.03;
+        p.rot += p.vr;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        ctx.globalAlpha = Math.max(0, 1 - (elapsed / durationMs));
+        ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+        ctx.restore();
+      }
+      if (elapsed < durationMs) raf = requestAnimationFrame(frame);
+      else {
+        c.classList.remove('on');
+        ctx.clearRect(0,0,W,H);
+        if (raf) cancelAnimationFrame(raf);
+      }
+    }
+    raf = requestAnimationFrame(frame);
+    window.addEventListener('resize', resize, { once:true });
+  }
+
+  const DB_EMAIL_MESSAGE = 'My Dutch Bros account email is: ';
+
+  function openSmsWithBody(body){
+    const ua = navigator.userAgent || '';
+    const isiOS = /iPhone|iPad|iPod/i.test(ua);
+    const href = isiOS
+      ? `sms:&body=${encodeURIComponent(body)}`
+      : `sms:?body=${encodeURIComponent(body)}`;
+    window.location.href = href;
+  }
+
+  async function copyText(text){
+    try{
+      await navigator.clipboard.writeText(text);
+      feedback('ok');
+    }catch{
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try{ document.execCommand('copy'); feedback('ok'); }
+      catch{ feedback('err'); }
+      document.body.removeChild(ta);
+    }
+  }
+
+  // ------------------------------
+  // Event handling
+  // ------------------------------
+  function handle(action){
+    if (action === 'back'){
+      back();
+      return;
+    }
+    if (action === 'done'){
+      feedback('ok');
+      return;
+    }
+    if (action === 'toPICK'){
+      go('PICK');
+      return;
+    }
+    if (action.startsWith('pick:')){
+      state.choice = action.split(':')[1];
+      hydratePickSelection();
+      return;
+    }
+    if (action === 'toQUIP'){
+      const help = document.getElementById('pickHelp');
+      if (!state.choice){
+        feedback('err');
+        if (help){
+          help.style.display='block';
+          help.textContent='Tap a card first.';
+          help.className='helper err';
+        }
+        card.classList.remove('shake');
+        void card.offsetWidth;
+        card.classList.add('shake');
+        setTimeout(() => card.classList.remove('shake'), 320);
+        return;
+      }
+      go('QUIP');
+      return;
+    }
+    if (action === 'toWARM'){ go('WARM'); return; }
+    if (action === 'toDOS'){ go('DOS'); return; }
+    if (action === 'toFINAL'){ go('FINAL'); return; }
+
+    if (action === 'dosSubmit'){
+      const input = document.getElementById('dosInput');
+      const help = document.getElementById('dosHelp');
+      const ans = input?.value || '';
+      if (isCloseEnough(ans)){
+        feedback('ok');
+        help.style.display='block';
+        help.className='helper ok';
+        help.textContent='Correct. You are terrifyingly competent.';
+        showFly();
+        setTimeout(() => {
+          confettiBurst(3400);
+          go('REVEAL');
+        }, 900);
+      } else {
+        feedback('err');
+        help.style.display='block';
+        help.className='helper err';
+        help.textContent='Close-ish. Think: green bottle, red X.';
+        card.classList.remove('shake');
+        void card.offsetWidth;
+        card.classList.add('shake');
+        setTimeout(() => card.classList.remove('shake'), 320);
+      }
+      return;
+    }
+
+    if (action === 'textDbEmail'){
+      openSmsWithBody(DB_EMAIL_MESSAGE);
+      return;
+    }
+    if (action === 'copyDbEmail'){
+      copyText(DB_EMAIL_MESSAGE);
+      return;
+    }
+  }
+
+  // ------------------------------
+  // Boot
+  // ------------------------------
+  function boot(){
+    stage.innerHTML = buildScreens();
+    const first = stage.querySelector('.screen[data-screen="INTRO"]');
+    first.classList.add('active');
+    attachActions(first);
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>

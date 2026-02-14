@@ -1,0 +1,128 @@
+{
+  "brand": "HANNAH PROTOCOL",
+  "idleHint": "thinking detected…",
+
+  "boot": {
+    "line1": "device recognized",
+    "line2": "scanning…",
+    "line3": "identity match: Hannah",
+    "line4": "status: dangerously cute",
+    "button": "CONTINUE"
+  },
+
+  "q1": {
+    "title": "identity verification",
+    "prompt": "favorite color?",
+    "options": ["forest green", "radioactive orange", "printer error cyan"],
+    "wrongLines": [
+      "incorrect. you are not Hannah.",
+      "identity fraud detected. try again.",
+      "nice try. system unconvinced."
+    ]
+  },
+
+  "q2": {
+    "title": "identity verification",
+    "prompt": "preferred fuel source?",
+    "options": ["coffee", "sleep", "water like a coward"],
+    "wrongLines": [
+      "incorrect. caffeine addiction not detected.",
+      "false. historical data disproves this.",
+      "hydration detected. suspicious."
+    ]
+  },
+
+  "personality": {
+    "title": "select operating mode",
+    "options": ["Sleep Goblin", "Work Mode EMT", "Cat Servant"]
+  },
+
+  "chaos": {
+    "title": "scenario test",
+    "prompt": "Kennedy’s stomach makes a noise that violates several laws of physics.",
+    "options": ["laugh", "diagnose him", "ignore it"]
+  },
+
+  "memory": {
+    "title": "open memory file",
+    "options": ["Mini Golf Incident", "Swedish Meatball Catastrophe", "Bread Birthday Event"]
+  },
+
+  "cats": {
+    "title": "cat alignment",
+    "prompt": "which cat are you spiritually?",
+    "tip": "tip: if you wait a second, something might appear…",
+    "hiddenOption": "Kennedy",
+
+    "ernie": {
+      "title": "Ernie",
+      "sub": "relaxed · clingy · greets everyone · suspected retired mob boss",
+      "button": "choose Ernie"
+    },
+
+    "mater": {
+      "title": "Mater",
+      "sub": "skittish · playful · glutton · tiny cryptid energy",
+      "button": "choose Mater"
+    }
+  },
+
+  "mahdi": {
+    "title": "security checkpoint",
+    "questionTitle": "security question",
+    "questionSub": "what’s your sexuality?",
+    "options": ["homosexual", "heterosexual", "bisexual"],
+    "wrongLines": [
+      "Mahdi does not believe you. try again.",
+      "Mahdi is still suspicious.",
+      "Mahdi remains unconvinced. attempt again."
+    ]
+  },
+
+  "prefinal": {
+    "line1": "analysis complete",
+    "line2": "conclusion ready",
+    "button": "VIEW RESULTS"
+  },
+
+  "final": {
+    "line1": "you’ve been the highlight of my life lately.",
+    "line2": "being around you feels easy.",
+    "line3": "you’re patient with me. you go with the flow. you care.",
+    "secretLine": "i don’t just like you. i feel lucky to have you.",
+    "noticeLead": "official notice:",
+    "noticeLine": "you are required to be my valentine.",
+    "button": "CONTINUE"
+  },
+
+  "contract": {
+    "title": "valentine agreement",
+    "clause1": "Hannah agrees to be Kennedy’s valentine.",
+    "clause2": "Hannah acknowledges she is very cute.",
+    "clause3": "appeals may be filed but will be ignored.",
+    "button1": "sign willingly",
+    "button2": "sign enthusiastically"
+  },
+
+  "reveal": {
+    "title": "reward unlocked ☕",
+    "sub": "Dutch Bros reward detected.",
+    "passLead": "passphrase required",
+    "passPrompt": "enter what you call the cats:",
+    "unlockBtn": "unlock",
+    "forgotBtn": "no i forgot",
+    "granted": "access granted.",
+    "claimLead": "to claim it",
+    "claimTextLead": "text Kennedy:",
+    "claimText": "Mahdi believes you… for now. I claim my Dutch Bros reward ☕",
+    "openSmsBtn": "open text message",
+    "copyBtn": "copy message",
+    "footer": "happy first valentine’s day, sweet stuff."
+  },
+
+  "forgot": {
+    "title": "memory issue detected",
+    "hint": "hint: you literally call them this.",
+    "button": "go back"
+  }
+}
